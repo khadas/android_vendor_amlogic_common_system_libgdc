@@ -56,8 +56,13 @@ LOCAL_MODULE := libdewarp
 LOCAL_MODULE_TAGS := optional
 LOCAL_SHARED_LIBRARIES := libc++ libc libcutils libdl liblog libm
 LOCAL_MULTILIB := both
-LOCAL_SRC_FILES_32 := dewarp/lib/32/libdewarp.so
-LOCAL_SRC_FILES_64 := dewarp/lib/64/libdewarp.so
+ifeq ($(shell test $(PLATFORM_SDK_VERSION) -ge 36 && echo OK),OK)
+    LOCAL_SRC_FILES_32 := dewarp/lib/32_16kb/libdewarp.so
+    LOCAL_SRC_FILES_64 := dewarp/lib/64_16kb/libdewarp.so
+else
+    LOCAL_SRC_FILES_32 := dewarp/lib/32/libdewarp.so
+    LOCAL_SRC_FILES_64 := dewarp/lib/64/libdewarp.so
+endif
 LOCAL_EXPORT_C_INCLUDES := $(LOCAL_PATH)/dewarp
 LOCAL_MODULE_SUFFIX := .so
 LOCAL_MODULE_CLASS := SHARED_LIBRARIES
