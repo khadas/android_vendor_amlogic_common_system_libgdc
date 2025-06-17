@@ -199,11 +199,13 @@ static int gdc_set_input_image(struct gdc_usr_ctx_s *ctx,
 	for (i = 0; i < ctx->plane_number; i++) {
 		if (ctx->i_buff[i] == NULL || ctx->i_len[i] == 0) {
 			printf("Error input param, plane_id=%d\n", i);
+			fclose(fp);
 			return r_size;
 		}
 		r_size = fread(ctx->i_buff[i], ctx->i_len[i], 1, fp);
 		if (r_size <= 0) {
 			E_GDC("Failed to read file %s\n", f_name);
+			fclose(fp);
 			return -1;
 		}
 	}

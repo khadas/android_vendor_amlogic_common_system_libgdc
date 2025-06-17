@@ -728,6 +728,7 @@ static int aml_read_file(int shared_fd, const char* file_name, int read_bytes)
 	fd = open(file_name, O_RDONLY);
 	if (fd < 0) {
 		printf("read source file:%s open error\n", file_name);
+		munmap(vaddr, read_bytes);
 		return -1;
 	}
 
@@ -735,6 +736,7 @@ static int aml_read_file(int shared_fd, const char* file_name, int read_bytes)
 	if (read_num <= 0) {
 		printf("read file read_num=%d error\n",read_num);
 		close(fd);
+		munmap(vaddr, read_bytes);
 		return -1;
 	}
 
@@ -765,6 +767,7 @@ static int aml_write_file(int shared_fd, const char* file_name, int write_bytes)
 	fd = open(file_name, O_RDWR | O_CREAT, 0660);
 	if (fd < 0) {
 		printf("write file:%s open error\n", file_name);
+		munmap(vaddr, write_bytes);
 		return -1;
 	}
 
@@ -772,6 +775,8 @@ static int aml_write_file(int shared_fd, const char* file_name, int write_bytes)
 	if (write_num <= 0) {
 		printf("write file write_num=%d error\n", write_num);
 		close(fd);
+		munmap(vaddr, write_bytes);
+		return -1;
 	}
 
 	printf("save image 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x\n",
