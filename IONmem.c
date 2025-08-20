@@ -19,7 +19,7 @@
 #include <string.h>
 #include <IONmem.h>
 #include <ion/ion.h>
-#include <ion_4.12.h>
+#include <linux/ion_4.12.h>
 
 int ion_mem_init(void)
 {

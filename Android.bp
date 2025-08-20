@@ -1,0 +1,136 @@
+
+
+// libgdc
+// *** THIS PACKAGE HAS SPECIAL LICENSING CONDITIONS.  PLEASE
+//     CONSULT THE OWNERS AND opensource-licensing@google.com BEFORE
+//     DEPENDING ON IT IN YOUR PROJECT. ***
+package {
+    default_applicable_licenses: [
+        "vendor_amlogic_common_system_libgdc_license",
+    ],
+}
+
+// Added automatically by a large-scale-change that took the approach of
+// 'apply every license found to every target'. While this makes sure we respect
+// every license restriction, it may not be entirely correct.
+//
+// e.g. GPL in an MIT project might only apply to the contrib/ directory.
+//
+// Please consider splitting the single license below into multiple licenses,
+// taking care not to lose any license_kind information, and overriding the
+// default license using the 'licenses: [...]' property on targets as needed.
+//
+// For unused files, consider creating a 'fileGroup' with "//visibility:private"
+// to attach the license to, and including a comment whether the files may be
+// used in the current project.
+// See: http://go/android-license-faq
+license {
+    name: "vendor_amlogic_common_system_libgdc_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-FTL",
+        "SPDX-license-identifier-GPL",
+        "SPDX-license-identifier-LGPL-2.1",
+        "SPDX-license-identifier-MIT",
+        "legacy_by_exception_only", // by exception only
+        "legacy_notice",
+        "legacy_proprietary",
+    ],
+    license_text: [
+        "LICENSE",
+    ],
+}
+
+cc_library_shared {
+    name: "libgdc",
+    proprietary: true,
+    srcs: [
+        "gdc.c",
+        "IONmem.c"
+    ],
+    shared_libs: [
+        "liblog",
+        "libion",
+    ],
+
+    export_include_dirs: [
+        "include",
+    ],
+    cflags: ["-Werror"],
+}
+
+// ge2d_test
+cc_binary {
+    name: "gdc_test",
+    proprietary: true,
+    srcs: [
+        "gdc_test.c"
+    ],
+    shared_libs: [
+        "liblog",
+        "libion",
+        "libgdc",
+    ],
+    cflags: ["-g"],
+    cppflags: ["-g"],
+}
+
+// prebuild libdewarp.so
+cc_prebuilt_library_shared {
+    name: "libdewarp",
+    vendor_available: true,
+    shared_libs: [
+        "libc++",
+        "libc",
+        "libcutils",
+        "libdl",
+        "liblog",
+        "libm",
+    ],
+    compile_multilib: "both",
+    arch: {
+        arm: {
+            srcs: ["dewarp/lib/32/libdewarp.so"],
+        },
+        arm64: {
+            srcs: ["dewarp/lib/64/libdewarp.so"],
+        },
+    },
+    export_include_dirs: ["dewarp"],
+}
+
+// dewarp_test
+cc_binary {
+    name: "dewarp_test",
+    proprietary: true,
+    srcs: [
+        "dewarp/dewarp_test.c"
+    ],
+
+    shared_libs: [
+        "liblog",
+        "libion",
+        "libgdc",
+        "libdewarp",
+    ],
+    cflags: ["-g"],
+    cppflags: ["-g"],
+}
+
+// gdc_chip_check
+cc_binary {
+    name: "gdc_chip_check",
+    proprietary: true,
+    srcs: [
+        "gdc_chip_check.c"
+    ],
+
+    shared_libs: [
+        "liblog",
+        "libion",
+        "libgdc",
+    ],
+    cflags: ["-g"],
+    cppflags: ["-g"],
+}
