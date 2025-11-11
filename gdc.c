@@ -72,6 +72,11 @@ int gdc_destroy_ctx(struct gdc_usr_ctx_s *ctx)
 	}
 
 	for (i = 0; i < ctx->plane_number; i++) {
+		if (i >= MAX_PLANE) {
+			E_GDC("%s erre plane_number:%d\n", __func__, ctx->plane_number);
+			break;
+		}
+
 		if (ctx->i_buff[i] != NULL) {
 			munmap(ctx->i_buff[i], ctx->i_len[i]);
 			ctx->i_buff[i] = NULL;
@@ -602,7 +607,7 @@ int gdc_init_cfg(struct gdc_usr_ctx_s *ctx, struct gdc_param *tparm,
 	uint32_t o_len = 0;
 	uint32_t c_len = 0;
 	int plane_number = 1;
-	gdc_alloc_buffer_t buf;
+	gdc_alloc_buffer_t buf = {0};
 
 	if (ctx == NULL || tparm == NULL || f_name == NULL) {
 		E_GDC("Error invalid input param\n");
