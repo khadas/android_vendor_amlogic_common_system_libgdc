@@ -96,6 +96,12 @@ cc_prebuilt_library_shared {
         arm64: {
             srcs: ["dewarp/lib/64/libdewarp.so"],
         },
+        x86: {
+            enabled: false,
+        },
+        x86_64: {
+            enabled: false,
+        },
     },
     export_include_dirs: ["dewarp"],
 }
