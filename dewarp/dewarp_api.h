@@ -119,6 +119,28 @@ struct proc_param {
     int edge_2;
 };
 
+struct eis_param {
+    int slice_en;          /* 0: rolling shutter correction off, using trans_matrices[1:8] for correction; 1=on , using trans_matrices[9:end] for correction */
+    int num_of_slice;
+    float* trans_matrices; /* (num_of_slice+1)*9 2_dim matrix, 3x3=9 parameters as a group. */
+};
+
+struct camera_param {
+    float fx;
+    float fy;
+    float cx;
+    float cy;
+    float distortion_coeffs[4];
+};
+
+struct eis2_param {
+    struct camera_param camera_para;
+    float crop_ratio;
+    float *trans_matrix;
+    int num_of_slice;
+    int flag;
+};
+
 struct dewarp_params {
     int win_num;
     struct input_param input_param;
@@ -129,11 +151,15 @@ struct dewarp_params {
     struct meshin_param meshin_param[WIN_MAX];
     struct dptz_param dptz_param;
     struct win_param win_param[WIN_MAX];
-    int prm_mode; /* 0. use proj_param, 1.use clb_param, 2.meshin mode 3.use dptz_param 4.EIS only 5.EIS+dewarp */
+    /* 0.use proj_param, 1.use clb_param, 2.meshin mode 3.use dptz_param 4.EIS only 5.EIS+dewarp
+     * 6.stitch 7.fishsys stitch 8.EIS slice
+     */
+    int prm_mode;
     int tile_x_step;
     int tile_y_step;
     struct proc_param proc_param;
-    float eis_correct_matrix[9];
+    struct eis_param eis_param;
+    struct eis2_param eis2_param;
 };
 
 typedef enum _dw_proj_mode_ {
