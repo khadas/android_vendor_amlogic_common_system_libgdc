@@ -56,10 +56,10 @@ static void print_usage(void)
 	printf ("  -fisheye <0:normal lens 1:fisheye lens>                                                                                                                 \n");
 	printf ("  -color_mode <0:YUV420_PLANAR 1:YUV420_SEMIPLANAR 2:YONLY>                                                                                               \n");
 	printf ("  -output_size <WxH>                                                                                                                                      \n");
-	printf ("  -proj1 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov>                                                    \n");
-	printf ("  -proj2 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov>                                                    \n");
-	printf ("  -proj3 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov>                                                    \n");
-	printf ("  -proj4 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov>                                                    \n");
+	printf ("  -proj1 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov_CorrectMode_K0_K1_K2_K3>                            \n");
+	printf ("  -proj2 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov_CorrectMode_K0_K1_K2_K3>                            \n");
+	printf ("  -proj3 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov_CorrectMode_K0_K1_K2_K3>                            \n");
+	printf ("  -proj4 <ProjMode_Pan_Tilt_Rotation_Zoom_StrengthH_StrengthV_Mirror_ShearX_ShearY_Pitch_Yaw_Roll_Fov_CorrectMode_K0_K1_K2_K3>                            \n");
 	printf ("  -clb1 <Fx_Fy_Cx_Cy_K1_K2_K3_P1_P2_K4_K5_K6>                                                                                                             \n");
 	printf ("  -clb2 <Fx_Fy_Cx_Cy_K1_K2_K3_P1_P2_K4_K5_K6>                                                                                                             \n");
 	printf ("  -clb3 <Fx_Fy_Cx_Cy_K1_K2_K3_P1_P2_K4_K5_K6>                                                                                                             \n");
@@ -145,28 +145,28 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 				param_cnt++;
 				continue;
 			} else if (strcmp (argv[i] + 1, "proj1") == 0 && ++i < argc &&
-				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d", &proj[0].projection_mode, &proj[0].pan, &proj[0].tilt,
+				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d_%d_%lf_%lf_%lf_%lf", &proj[0].projection_mode, &proj[0].pan, &proj[0].tilt,
 				&proj[0].rotation, &proj[0].zoom, &proj[0].strength_hor, &proj[0].strength_ver, &proj[0].mirror,
 				&proj[0].shx, &proj[0].shy, &proj[0].pitch, &proj[0].yaw, &proj[0].roll,
-				&proj[0].fov) >= 7) {
+				&proj[0].fov, &proj[0].correct_mode, &proj[0].k[0], &proj[0].k[1], &proj[0].k[2], &proj[0].k[3]) >= 7) {
 				param_cnt++;
 			} else if (strcmp (argv[i] + 1, "proj2") == 0 && ++i < argc &&
-				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d", &proj[1].projection_mode, &proj[1].pan, &proj[1].tilt,
+				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d_%d_%lf_%lf_%lf_%lf", &proj[1].projection_mode, &proj[1].pan, &proj[1].tilt,
 				&proj[1].rotation, &proj[1].zoom, &proj[1].strength_hor, &proj[1].strength_ver, &proj[1].mirror,
 				&proj[1].shx, &proj[1].shy, &proj[1].pitch, &proj[1].yaw, &proj[1].roll,
-				&proj[1].fov) >= 7) {
+				&proj[1].fov, &proj[1].correct_mode, &proj[1].k[0], &proj[1].k[1], &proj[1].k[2], &proj[1].k[3]) >= 7) {
 				param_cnt++;
 			} else if (strcmp (argv[i] + 1, "proj3") == 0 && ++i < argc &&
-				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d", &proj[2].projection_mode, &proj[2].pan, &proj[2].tilt,
+				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d_%d_%lf_%lf_%lf_%lf", &proj[2].projection_mode, &proj[2].pan, &proj[2].tilt,
 				&proj[2].rotation, &proj[2].zoom, &proj[2].strength_hor, &proj[2].strength_ver, &proj[2].mirror,
 				&proj[2].shx, &proj[2].shy, &proj[2].pitch, &proj[2].yaw, &proj[2].roll,
-				&proj[2].fov) >= 7) {
+				&proj[2].fov, &proj[2].correct_mode, &proj[2].k[0], &proj[2].k[1], &proj[2].k[2], &proj[2].k[3]) >= 7) {
 				param_cnt++;
 			} else if (strcmp (argv[i] + 1, "proj4") == 0 && ++i < argc &&
-				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d", &proj[3].projection_mode, &proj[3].pan, &proj[3].tilt,
+				sscanf (argv[i], "%d_%d_%d_%d_%f_%f_%f_%d_%lf_%lf_%d_%d_%d_%d_%d_%lf_%lf_%lf_%lf", &proj[3].projection_mode, &proj[3].pan, &proj[3].tilt,
 				&proj[3].rotation, &proj[3].zoom, &proj[3].strength_hor, &proj[3].strength_ver, &proj[3].mirror,
 				&proj[3].shx, &proj[3].shy, &proj[3].pitch, &proj[3].yaw, &proj[3].roll,
-				&proj[3].fov) >= 7) {
+				&proj[3].fov, &proj[3].correct_mode, &proj[3].k[0], &proj[3].k[1], &proj[3].k[2], &proj[3].k[3]) >= 7) {
 				param_cnt++;
 				continue;
 			} else if (strcmp (argv[i] + 1, "clb1") == 0 && ++i < argc &&
@@ -341,6 +341,7 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 			proj[i].projection_mode, proj[i].pan, proj[i].tilt,
 			proj[i].rotation, proj[i].zoom, proj[i].strength_hor, proj[i].strength_ver, proj[i].mirror,
 			proj[i].shx, proj[i].shy, proj[i].pitch, proj[i].yaw, proj[i].roll, proj[i].fov);
+		printf("correct_mode:%d k(%lf %lf %lf %lf)\n", proj[i].correct_mode, proj[i].k[0], proj[i].k[1], proj[i].k[2], proj[i].k[3]);
 	}
 
 	printf("     clb_param:");

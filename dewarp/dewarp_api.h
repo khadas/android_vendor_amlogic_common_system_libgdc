@@ -27,6 +27,17 @@ struct input_param {
     int fisheye;   /* 1: fisheye lens 0: not */
 };
 
+struct input_param_float {
+    int width;
+    int height;
+    float offset_x;
+    float offset_y;
+    float fov;
+
+    float radius;  /* optional parameter, if set to 0, use MAX(width, height)/2.0 internally */
+    int fisheye;   /* 1: fisheye lens 0: not */
+};
+
 struct output_param {
     int width;
     int height;
@@ -50,6 +61,30 @@ struct proj_param {
     int yaw;
     int roll;
     int fov;
+    int correct_mode;
+    double k[4];
+};
+
+struct proj_param_float {
+    int projection_mode;
+    float pan;
+    float tilt;
+    float rotation;
+    float zoom;
+    float strength_hor;
+    float strength_ver;
+    int mirror;
+
+    /* X/Y shearing parameter */
+    double shx;
+    double shy;
+    /* pitch/yaw/roll/fov are only valid when fisheye == 1 in struct input_param */
+    float pitch;
+    float yaw;
+    float roll;
+    float fov;
+    int correct_mode;
+    double k[4];
 };
 
 struct win_param {
@@ -162,6 +197,27 @@ struct dewarp_params {
     struct eis2_param eis2_param;
 };
 
+struct dewarp_params_float {
+    int win_num;
+    struct input_param_float input_param;
+    int color_mode;
+    struct output_param output_param;
+    struct proj_param_float proj_param[WIN_MAX];
+    struct clb_param clb_param[WIN_MAX];
+    struct meshin_param meshin_param[WIN_MAX];
+    struct dptz_param dptz_param;
+    struct win_param win_param[WIN_MAX];
+    /* 0.use proj_param, 1.use clb_param, 2.meshin mode 3.use dptz_param 4.EIS only 5.EIS+dewarp
+     * 6.stitch 7.fishsys stitch 8.EIS slice
+     */
+    int prm_mode;
+    int tile_x_step;
+    int tile_y_step;
+    struct proc_param proc_param;
+    struct eis_param eis_param;
+    struct eis2_param eis2_param;
+};
+
 typedef enum _dw_proj_mode_ {
     PROJ_MODE_EQUISOLID = 0,
     PROJ_MODE_EQUIDISTANCE,
@@ -184,6 +240,7 @@ typedef enum _data_mode_ {
  *                   fail -- minus
  */
 int dewarp_gen_config(struct dewarp_params *dewarp_params, int *fw_buffer);
+int dewarp_gen_config_paral(struct dewarp_params_float *dewarp_params, int *fw_buffer);
 
 #if defined (__cplusplus)
 }
