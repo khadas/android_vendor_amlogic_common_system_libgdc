@@ -644,10 +644,10 @@ int gdc_init_cfg(struct gdc_usr_ctx_s *ctx, struct gdc_param *tparm,
 
 	gdc_gs = &ctx->gs_ex;
 
-	gdc_gs->gdc_config.input_width = i_width;
-	gdc_gs->gdc_config.input_height = i_height;
-	gdc_gs->gdc_config.input_y_stride = i_y_stride;
-	gdc_gs->gdc_config.input_c_stride = i_c_stride;
+	gdc_gs->gdc_config.input_width[0] = i_width;
+	gdc_gs->gdc_config.input_height[0] = i_height;
+	gdc_gs->gdc_config.input_y_stride[0] = i_y_stride;
+	gdc_gs->gdc_config.input_c_stride[0] = i_c_stride;
 	gdc_gs->gdc_config.output_width = o_width;
 	gdc_gs->gdc_config.output_height = o_height;
 	gdc_gs->gdc_config.output_y_stride = o_y_stride;

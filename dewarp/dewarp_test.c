@@ -25,7 +25,13 @@
 static int mem_type;
 static int firmware_circle = 1;
 static int hardware_circle = 1;
-char in_file[256];
+char in_file[256] = {0};
+char in2_file[256] = {0};
+int use_input2;
+char in3_file[256] = {0};
+int use_input3;
+char in4_file[256] = {0};
+int use_input4;
 char out_file[256];
 char dump_fw_file[256];
 
@@ -84,6 +90,9 @@ static void print_usage(void)
 	printf ("  -firmware_circle <Num, the number of firmware calculation>                                                                                              \n");
 	printf ("  -hardware_circle <Num, the number of hardware processing>                                                                                               \n");
 	printf ("  -in_file  <ImageName>                                                                                                                                   \n");
+	printf ("  -in2_file  <ImageName>                                                                                                                                  \n");
+	printf ("  -in3_file  <ImageName>                                                                                                                                  \n");
+	printf ("  -in4_file  <ImageName>                                                                                                                                  \n");
 	printf ("  -out_file <ImageName>                                                                                                                                   \n");
 	printf ("  -mem_type <0:ion 1:gdc_dmabuf 2:generic dma buf, /dev/dma_heap/xxx>                                                                                     \n");
 	printf ("  -dump_fw_file <FirmwareName>                                                                                                                            \n");
@@ -101,6 +110,7 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 	struct meshin_param *meshin = &dewarp_params->meshin_param[0];
 	struct dptz_param * dptz_param = &dewarp_params->dptz_param;
 	struct proc_param *proc_param = &dewarp_params->proc_param;
+	struct pano_param *pano_param = &dewarp_params->pano_param;
 
 	dewarp_params->tile_x_step = 8; /* default x step */
 	dewarp_params->tile_y_step = 8; /* default y step */
@@ -110,10 +120,6 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 			if (strcmp (argv[i] + 1, "help") == 0) {
 				print_usage();
 				return -1;
-			} else if (strcmp (argv[i] + 1, "win_num") == 0 && ++i < argc &&
-				sscanf (argv[i], "%d", &dewarp_params->win_num) == 1) {
-				param_cnt++;
-				continue;
 			} else if (strcmp (argv[i] + 1, "win_num") == 0 && ++i < argc &&
 				sscanf (argv[i], "%d", &dewarp_params->win_num) == 1) {
 				param_cnt++;
@@ -138,6 +144,14 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 				param_cnt++;
 			} else if (strcmp (argv[i] + 1, "color_mode") == 0 && ++i < argc &&
 				sscanf (argv[i], "%x", &dewarp_params->color_mode) == 1) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "input_num") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d", &in->input_num) == 4) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "pano_en") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d", &in->pano_en) == 4) {
 				param_cnt++;
 				continue;
 			} else if (strcmp (argv[i] + 1, "output_size") == 0 && ++i < argc &&
@@ -306,6 +320,21 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 				sscanf (argv[i], "%s", in_file) == 1) {
 				param_cnt++;
 				continue;
+			} else if (strcmp (argv[i] + 1, "in2_file") == 0 && ++i < argc &&
+				sscanf (argv[i], "%s", in2_file) == 1) {
+				use_input2 = 1;
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "in3_file") == 0 && ++i < argc &&
+				sscanf (argv[i], "%s", in3_file) == 1) {
+				use_input3 = 1;
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "in4_file") == 0 && ++i < argc &&
+				sscanf (argv[i], "%s", in4_file) == 1) {
+				use_input4 = 1;
+				param_cnt++;
+				continue;
 			} else if (strcmp (argv[i] + 1, "out_file") == 0 && ++i < argc &&
 				sscanf (argv[i], "%s", out_file) == 1) {
 				param_cnt++;
@@ -316,6 +345,79 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 				continue;
 			} else if (strcmp (argv[i] + 1, "mem_type") == 0 && ++i < argc &&
 				sscanf (argv[i], "%d", &mem_type) == 1) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "stitch_mode") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d", &pano_param->stitch_mode) == 4) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "com_matrix") == 0 && ++i < argc) {
+				double *com_matrix = pano_param->com_matrix[0];
+
+				if (sscanf (argv[i], "%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf",
+					&com_matrix[0], &com_matrix[1], &com_matrix[2],
+					&com_matrix[3], &com_matrix[4], &com_matrix[5],
+					&com_matrix[6], &com_matrix[7], &com_matrix[8]) == 9)
+					param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "t_matrix1") == 0 && ++i < argc) {
+				double *t_matrix0 = pano_param->t_matrix[0];
+
+				if (sscanf (argv[i], "%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf",
+					&t_matrix0[0], &t_matrix0[1], &t_matrix0[2],
+					&t_matrix0[3], &t_matrix0[4], &t_matrix0[5],
+					&t_matrix0[6], &t_matrix0[7], &t_matrix0[8]) == 9)
+					param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "t_matrix2") == 0 && ++i < argc) {
+				double *t_matrix1 = pano_param->t_matrix[1];
+
+				if (sscanf (argv[i], "%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf",
+					&t_matrix1[0], &t_matrix1[1], &t_matrix1[2],
+					&t_matrix1[3], &t_matrix1[4], &t_matrix1[5],
+					&t_matrix1[6], &t_matrix1[7], &t_matrix1[8]) == 9)
+					param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "pano_clb1") == 0 && ++i < argc) {
+				struct clb_param *pano_clb0       = &pano_param->t_clb[0];
+
+				if (sscanf (argv[i], "%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf", &pano_clb0[0].fx, &pano_clb0[0].fy, &pano_clb0[0].cx, &pano_clb0[0].cy,
+					&pano_clb0[0].k1, &pano_clb0[0].k2, &pano_clb0[0].k3, &pano_clb0[0].p1, &pano_clb0[0].p2, &pano_clb0[0].k4, &pano_clb0[0].k5, &pano_clb0[0].k6) == 12)
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "pano_clb2") == 0 && ++i < argc) {
+				struct clb_param *pano_clb2       = &pano_param->t_clb[1];
+
+				if (sscanf (argv[i], "%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf_%lf", &pano_clb2[0].fx, &pano_clb2[0].fy, &pano_clb2[0].cx, &pano_clb2[0].cy,
+					&pano_clb2[0].k1, &pano_clb2[0].k2, &pano_clb2[0].k3, &pano_clb2[0].p1, &pano_clb2[0].p2, &pano_clb2[0].k4, &pano_clb2[0].k5, &pano_clb2[0].k6) == 12)
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "start_point1") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d_%d", &pano_param->start_point_x[0], &pano_param->start_point_y[0]) == 2) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "start_point2") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d_%d", &pano_param->start_point_x[1], &pano_param->start_point_y[1]) == 2) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "start_point3") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d_%d", &pano_param->start_point_x[2], &pano_param->start_point_y[2]) == 2) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "start_point4") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d_%d", &pano_param->start_point_x[3], &pano_param->start_point_y[3]) == 2) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "pano_num") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d", &pano_param->pano_num) == 1) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "pano_index") == 0 && ++i < argc &&
+				sscanf (argv[i], "%d", &dewarp_params->pano_index) == 1) {
+				param_cnt++;
+				continue;
+			} else if (strcmp (argv[i] + 1, "pano_size") == 0 && ++i < argc &&
+				sscanf (argv[i], "%dx%d", &pano_param->width, &pano_param->height) == 2) {
 				param_cnt++;
 				continue;
 			}
@@ -330,7 +432,8 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 	printf("########## dewarp params ##########\n");
 	printf("process_circle:firmware(%d)hardware(%d) win_num:%d color_mode:%d (0:YUV420_PLANAR 1:YUV420_SEMIPLANAR 2:YONLY)\n", firmware_circle, hardware_circle, dewarp_params->win_num, dewarp_params->color_mode);
 	printf("   tile_x_step:%d tile_y_step:%d\n", dewarp_params->tile_x_step, dewarp_params->tile_y_step);
-	printf("   input_param: width(%5d) height(%5d) offset_x(%5d) offset_y(%5d) fov(%5d) radius(%lf) fisheye(%d)\n", in->width, in->height, in->offset_x, in->offset_y, in->fov, in->radius, in->fisheye);
+	printf("   input_param: width(%5d) height(%5d) offset_x(%5d) offset_y(%5d) fov(%5d) radius(%lf) fisheye(%d) nput_num(%d) pano_en(%d)\n",
+		in->width, in->height, in->offset_x, in->offset_y, in->fov, in->radius, in->fisheye, in->input_num, in->pano_en);
 	printf("     out_param: width(%5d) height(%5d)\n", out->width, out->height);
 
 	printf("    proj_param:");
@@ -400,7 +503,32 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 		printf("\n");
 	}
 #endif
-	printf("       in_file:%s out_file:%s\n", in_file, out_file);
+	printf("com_matrix:\n");
+	printf("%f %f %f %f %f %f %f %f %f\n",
+		pano_param->com_matrix[0][0], pano_param->com_matrix[0][1], pano_param->com_matrix[0][2],
+		pano_param->com_matrix[0][3], pano_param->com_matrix[0][4], pano_param->com_matrix[0][5],
+		pano_param->com_matrix[0][6], pano_param->com_matrix[0][7], pano_param->com_matrix[0][8]);
+	for (i = 0; i < 2; i ++) {
+	printf("t_matrix[%d]:\n", i);
+	printf("%f %f %f %f %f %f %f %f %f\n",
+		pano_param->t_matrix[i][0], pano_param->t_matrix[i][1], pano_param->t_matrix[i][2],
+		pano_param->t_matrix[i][3], pano_param->t_matrix[i][4], pano_param->t_matrix[i][5],
+		pano_param->t_matrix[i][6], pano_param->t_matrix[i][7], pano_param->t_matrix[i][8]);
+	}
+	for (i = 0; i < 2; i ++) {
+	printf("t_clb[%d]\n", i);
+	printf("fx(%5lf) fy(%5lf) cx(%5lf) cy(%5lf) k1(%5lf) k2(%5lf) k3(%5lf) p1(%5lf) p2(%5lf) k4(%5lf) k5(%5lf) k6(%5lf)\n",
+		pano_param->t_clb[i].fx, pano_param->t_clb[i].fy, pano_param->t_clb[i].cx, pano_param->t_clb[i].cy,
+		pano_param->t_clb[i].k1, pano_param->t_clb[i].k2, pano_param->t_clb[i].k3, pano_param->t_clb[i].p1, pano_param->t_clb[i].p2,
+		pano_param->t_clb[i].k4, pano_param->t_clb[i].k5, pano_param->t_clb[i].k6);
+	}
+	printf("start_point_x[0](%5d), start_point_y[0](%5d), start_point_x[1](%5d), start_point_y[1](%5d)\n",
+		pano_param->start_point_x[0], pano_param->start_point_y[0], pano_param->start_point_x[1], pano_param->start_point_y[1]);
+	printf("start_point_x[2](%5d), start_point_y[2](%5d), start_point_x[3](%5d), start_point_y[3](%5d)\n",
+		pano_param->start_point_x[2], pano_param->start_point_y[2], pano_param->start_point_x[3], pano_param->start_point_y[3]);
+	printf("pano num(%5d) stitch_mode(%5d)\n", pano_param->pano_num, pano_param->stitch_mode);
+	printf("       in_file:%s in2_file:%s in3_file:%s in4_file:%s out_file:%s\n",
+		in_file, in2_file, in3_file, in4_file, out_file);
 	printf("########################################\n");
 	printf("\n");
 	printf("\n");
@@ -425,10 +553,22 @@ int main(int argc, char** argv)
 	struct gdc_usr_ctx_s ctx;
 	int i_y_stride = 0;
 	int i_c_stride = 0;
+	int i2_y_stride = 0;
+	int i2_c_stride = 0;
+	int i3_y_stride = 0;
+	int i3_c_stride = 0;
+	int i4_y_stride = 0;
+	int i4_c_stride = 0;
 	int o_y_stride = 0;
 	int o_c_stride = 0;
 	int i_width  = 0;
 	int i_height = 0;
+	int i2_width  = 0;
+	int i2_height = 0;
+	int i3_width  = 0;
+	int i3_height = 0;
+	int i4_width  = 0;
+	int i4_height = 0;
 	int o_width  = 0;
 	int o_height = 0;
 	int format;
@@ -438,6 +578,9 @@ int main(int argc, char** argv)
 	unsigned int i_len = 0;
 	unsigned int o_len = 0;
 	int in_shared_fd  = -1;
+	int in2_shared_fd  = -1;
+	int in3_shared_fd  = -1;
+	int in4_shared_fd  = -1;
 	int out_shared_fd = -1;
 	int firmware_shared_fd = -1;
 	int fw_len = 300 * 1024;           /* 300KB, just for test */
@@ -497,6 +640,18 @@ int main(int argc, char** argv)
 
 	i_width  = in->width;
 	i_height = in->height;
+	if (use_input2) {
+		i2_width  = in->width;
+		i2_height = in->height;
+	}
+	if (use_input3) {
+		i3_width  = in->width;
+		i3_height = in->height;
+	}
+	if (use_input4) {
+		i4_width  = in->width;
+		i4_height = in->height;
+	}
 	o_width  = out->width;
 	o_height = out->height;
 
@@ -522,10 +677,34 @@ int main(int argc, char** argv)
 
 	gdc_gs = &ctx.gs_ex;
 
-	gdc_gs->gdc_config.input_width = i_width;
-	gdc_gs->gdc_config.input_height = i_height;
-	gdc_gs->gdc_config.input_y_stride = i_y_stride;
-	gdc_gs->gdc_config.input_c_stride = i_c_stride;
+	if (use_input2) {
+		i2_y_stride = i_y_stride;
+		i2_c_stride = i_c_stride;
+	}
+	if (use_input3) {
+		i3_y_stride = i_y_stride;
+		i3_c_stride = i_c_stride;
+	}
+	if (use_input4) {
+		i4_y_stride = i_y_stride;
+		i4_c_stride = i_c_stride;
+	}
+	gdc_gs->gdc_config.input_width[0] = i_width;
+	gdc_gs->gdc_config.input_height[0] = i_height;
+	gdc_gs->gdc_config.input_y_stride[0] = i_y_stride;
+	gdc_gs->gdc_config.input_c_stride[0] = i_c_stride;
+	gdc_gs->gdc_config.input_width[1] = i2_width;
+	gdc_gs->gdc_config.input_height[1] = i2_height;
+	gdc_gs->gdc_config.input_y_stride[1] = i2_y_stride;
+	gdc_gs->gdc_config.input_c_stride[1] = i2_c_stride;
+	gdc_gs->gdc_config.input_width[2] = i3_width;
+	gdc_gs->gdc_config.input_height[2] = i3_height;
+	gdc_gs->gdc_config.input_y_stride[2] = i3_y_stride;
+	gdc_gs->gdc_config.input_c_stride[2] = i3_c_stride;
+	gdc_gs->gdc_config.input_width[3] = i4_width;
+	gdc_gs->gdc_config.input_height[3] = i4_height;
+	gdc_gs->gdc_config.input_y_stride[3] = i4_y_stride;
+	gdc_gs->gdc_config.input_c_stride[3] = i4_c_stride;
 	gdc_gs->gdc_config.output_width = o_width;
 	gdc_gs->gdc_config.output_height = o_height;
 	gdc_gs->gdc_config.output_y_stride = o_y_stride;
@@ -584,6 +763,57 @@ int main(int argc, char** argv)
 	else
 		in_shared_fd = ret;
 
+	/* input2 image buffer */
+	if (use_input2) {
+		if (mem_type == AML_GDC_MEM_ION)
+			ret = ion_alloc_mem(ctx.ion_fd, i_len /*bytes*/, 0);
+		else if (mem_type == AML_GENERIC_DMABUF)
+			ret = dmabuf_heap_alloc(heap_fd, i_len /*bytes*/, 0, &dmabuf_fd);
+		else
+			ret = gdc_alloc_mem(&ctx, i_len /*bytes*/, INPUT_BUFF_TYPE);
+		if (ret < 0)
+			goto release_in_buf;
+
+		if (mem_type == AML_GENERIC_DMABUF)
+			in2_shared_fd = dmabuf_fd;
+		else
+			in2_shared_fd = ret;
+	}
+
+	/* input3 image buffer */
+	if (use_input3) {
+		if (mem_type == AML_GDC_MEM_ION)
+			ret = ion_alloc_mem(ctx.ion_fd, i_len /*bytes*/, 0);
+		else if (mem_type == AML_GENERIC_DMABUF)
+			ret = dmabuf_heap_alloc(heap_fd, i_len /*bytes*/, 0, &dmabuf_fd);
+		else
+			ret = gdc_alloc_mem(&ctx, i_len /*bytes*/, INPUT_BUFF_TYPE);
+		if (ret < 0)
+			goto release_in2_buf;
+
+		if (mem_type == AML_GENERIC_DMABUF)
+			in3_shared_fd = dmabuf_fd;
+		else
+			in3_shared_fd = ret;
+	}
+
+	/* input4 image buffer */
+	if (use_input4) {
+		if (mem_type == AML_GDC_MEM_ION)
+			ret = ion_alloc_mem(ctx.ion_fd, i_len /*bytes*/, 0);
+		else if (mem_type == AML_GENERIC_DMABUF)
+			ret = dmabuf_heap_alloc(heap_fd, i_len /*bytes*/, 0, &dmabuf_fd);
+		else
+			ret = gdc_alloc_mem(&ctx, i_len /*bytes*/, INPUT_BUFF_TYPE);
+		if (ret < 0)
+			goto release_in3_buf;
+
+		if (mem_type == AML_GENERIC_DMABUF)
+			in4_shared_fd = dmabuf_fd;
+		else
+			in4_shared_fd = ret;
+	}
+
 	/* output image buffer */
 	if (mem_type == AML_GDC_MEM_ION)
 		ret = ion_alloc_mem(ctx.ion_fd, o_len /*bytes*/, 0);
@@ -592,7 +822,7 @@ int main(int argc, char** argv)
 	else
 		ret = gdc_alloc_mem(&ctx, o_len /*bytes*/, OUTPUT_BUFF_TYPE);
 	if (ret < 0)
-		goto release_in_buf;
+		goto release_in4_buf;
 
 	if (mem_type == AML_GENERIC_DMABUF)
 		out_shared_fd = dmabuf_fd;
@@ -606,6 +836,18 @@ int main(int argc, char** argv)
 	gdc_gs->input_buffer.mem_alloc_type = ctx.mem_type;
 	gdc_gs->input_buffer.shared_fd = in_shared_fd;
 
+	gdc_gs->input2_buffer.plane_number = plane_number;
+	gdc_gs->input2_buffer.mem_alloc_type = ctx.mem_type;
+	gdc_gs->input2_buffer.shared_fd = in2_shared_fd;
+
+	gdc_gs->input3_buffer.plane_number = plane_number;
+	gdc_gs->input3_buffer.mem_alloc_type = ctx.mem_type;
+	gdc_gs->input3_buffer.shared_fd = in3_shared_fd;
+
+	gdc_gs->input4_buffer.plane_number = plane_number;
+	gdc_gs->input4_buffer.mem_alloc_type = ctx.mem_type;
+	gdc_gs->input4_buffer.shared_fd = in4_shared_fd;
+
 	gdc_gs->output_buffer.plane_number = plane_number;
 	gdc_gs->output_buffer.mem_alloc_type = ctx.mem_type;
 	gdc_gs->output_buffer.shared_fd = out_shared_fd;
@@ -613,6 +855,24 @@ int main(int argc, char** argv)
 	ret = aml_read_file(in_shared_fd, in_file, i_len);
 	if (ret < 0)
 		goto release_out_buf;
+
+	if (use_input2) {
+		ret = aml_read_file(in2_shared_fd, in2_file, i_len);
+		if (ret < 0)
+			goto release_out_buf;
+	}
+
+	if (use_input3) {
+		ret = aml_read_file(in3_shared_fd, in3_file, i_len);
+		if (ret < 0)
+			goto release_out_buf;
+	}
+
+	if (use_input4) {
+		ret = aml_read_file(in4_shared_fd, in4_file, i_len);
+		if (ret < 0)
+			goto release_out_buf;
+	}
 
 	fw_buffer = (int *)mmap(NULL, fw_len,
 			PROT_READ | PROT_WRITE, MAP_SHARED, firmware_shared_fd, 0);
@@ -631,6 +891,12 @@ int main(int argc, char** argv)
 	if (mem_type == AML_GDC_MEM_DMABUF) {
 		gdc_sync_for_device_mem(&ctx, firmware_shared_fd);
 		gdc_sync_for_device_mem(&ctx, in_shared_fd);
+		if (use_input2)
+			gdc_sync_for_device_mem(&ctx, in2_shared_fd);
+		if (use_input3)
+			gdc_sync_for_device_mem(&ctx, in3_shared_fd);
+		if (use_input4)
+			gdc_sync_for_device_mem(&ctx, in4_shared_fd);
 	}
 
 	stime = myclock();
@@ -665,6 +931,33 @@ release_out_buf:
 		dmabuf_heap_release(out_shared_fd);
 	else
 		gdc_release_mem(out_shared_fd);
+release_in4_buf:
+	if (use_input4) {
+		if (mem_type == AML_GDC_MEM_ION)
+			ion_release_mem(in4_shared_fd);
+		else if (mem_type == AML_GENERIC_DMABUF)
+			dmabuf_heap_release(in4_shared_fd);
+		else
+			gdc_release_mem(in4_shared_fd);
+	}
+release_in3_buf:
+	if (use_input3) {
+		if (mem_type == AML_GDC_MEM_ION)
+			ion_release_mem(in3_shared_fd);
+		else if (mem_type == AML_GENERIC_DMABUF)
+			dmabuf_heap_release(in3_shared_fd);
+		else
+			gdc_release_mem(in3_shared_fd);
+	}
+release_in2_buf:
+	if (use_input2) {
+		if (mem_type == AML_GDC_MEM_ION)
+			ion_release_mem(in2_shared_fd);
+		else if (mem_type == AML_GENERIC_DMABUF)
+			dmabuf_heap_release(in2_shared_fd);
+		else
+			gdc_release_mem(in2_shared_fd);
+	}
 release_in_buf:
 	if (mem_type == AML_GDC_MEM_ION)
 		ion_release_mem(in_shared_fd);
@@ -719,7 +1012,8 @@ static int aml_read_file(int shared_fd, const char* file_name, int read_bytes)
 	char *vaddr = NULL;
 
 	if (shared_fd < 0 || !file_name || !read_bytes) {
-		printf("wrong params, read faild");
+		printf("%s:wrong paras, shared_fd:%d read_bytes:%d file_name:%s\n",
+			__func__, shared_fd, read_bytes, file_name);
 		return -1;
 	}
 	vaddr = (char*)mmap(NULL, read_bytes,
@@ -757,7 +1051,8 @@ static int aml_write_file(int shared_fd, const char* file_name, int write_bytes)
 	char *vaddr = NULL;
 
 	if (shared_fd < 0 || !file_name || !write_bytes) {
-		printf("wrong params, read faild");
+		printf("%s:wrong paras, shared_fd:%d write_bytes:%d file_name:%s\n",
+			__func__, shared_fd, write_bytes, file_name);
 		return -1;
 	}
 

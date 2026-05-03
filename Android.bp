@@ -79,7 +79,7 @@ cc_binary {
 // prebuild libdewarp.so
 cc_prebuilt_library_shared {
     name: "libdewarp",
-    vendor_available: true,
+    vendor: true,
     shared_libs: [
         "libc++",
         "libc",

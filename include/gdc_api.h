@@ -20,6 +20,7 @@ extern "C" {
 #define WORD_SIZE 16
 #define WORD_MASK (~(WORD_SIZE - 1))
 #define AXI_WORD_ALIGN(size) ((size + WORD_SIZE - 1) & WORD_MASK)
+#define INPUT_MAX 4
 
 #define UVSWAP_ENABLE 0x100
 typedef unsigned long phys_addr_t;
@@ -72,10 +73,10 @@ typedef struct gdc_config {
 	uint32_t format;
 	uint32_t config_addr;     //gdc config address
 	uint32_t config_size;     //gdc config size in 32bit
-	uint32_t input_width;     //gdc input width resolution
-	uint32_t input_height;    //gdc input height resolution
-	uint32_t input_y_stride;  //gdc input y stride resolution
-	uint32_t input_c_stride;  //gdc input uv stride
+	uint32_t input_width[INPUT_MAX];     //gdc input width resolution
+	uint32_t input_height[INPUT_MAX];    //gdc input height resolution
+	uint32_t input_y_stride[INPUT_MAX];  //gdc input y stride resolution
+	uint32_t input_c_stride[INPUT_MAX];  //gdc input uv stride
 	uint32_t output_width;    //gdc output width resolution
 	uint32_t output_height;   //gdc output height resolution
 	uint32_t output_y_stride; //gdc output y stride
@@ -135,6 +136,9 @@ typedef struct gdc_settings_ex {
 	uint32_t magic;
 	gdc_config_t gdc_config; //array of gdc configuration and sizes
 	gdc_buffer_info_t input_buffer;
+	gdc_buffer_info_t input2_buffer;
+	gdc_buffer_info_t input3_buffer;
+	gdc_buffer_info_t input4_buffer;
 	gdc_buffer_info_t config_buffer;
 	gdc_buffer_info_t output_buffer;
 } gdc_settings_ex_t;

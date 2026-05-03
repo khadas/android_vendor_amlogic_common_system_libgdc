@@ -15,6 +15,7 @@ extern "C" {
 #endif
 
 #define WIN_MAX 4
+#define PANO_MAX 4
 
 struct input_param {
     int width;
@@ -25,6 +26,9 @@ struct input_param {
 
     float radius;  /* optional parameter, if set to 0, use MAX(width, height)/2.0 internally */
     int fisheye;   /* 1: fisheye lens 0: not */
+
+    int pano_en;
+    int input_num;
 };
 
 struct input_param_float {
@@ -36,6 +40,9 @@ struct input_param_float {
 
     float radius;  /* optional parameter, if set to 0, use MAX(width, height)/2.0 internally */
     int fisheye;   /* 1: fisheye lens 0: not */
+
+    int pano_en;
+    int input_num;
 };
 
 struct output_param {
@@ -176,6 +183,20 @@ struct eis2_param {
     int flag;
 };
 
+struct pano_param{
+    struct clb_param t_clb[PANO_MAX];
+    double t_matrix[PANO_MAX][9];
+    double com_matrix[PANO_MAX][9];
+
+    int start_point_x[PANO_MAX];
+    int start_point_y[PANO_MAX];
+    int width;
+    int height;
+    int pano_num;
+    int reg_pano_proj_mode;
+    int stitch_mode;
+};
+
 struct dewarp_params {
     int win_num;
     struct input_param input_param;
@@ -195,6 +216,8 @@ struct dewarp_params {
     struct proc_param proc_param;
     struct eis_param eis_param;
     struct eis2_param eis2_param;
+    struct pano_param pano_param;
+    int pano_index;
 };
 
 struct dewarp_params_float {
@@ -216,6 +239,8 @@ struct dewarp_params_float {
     struct proc_param proc_param;
     struct eis_param eis_param;
     struct eis2_param eis2_param;
+    struct pano_param pano_param;
+    int pano_index;
 };
 
 typedef enum _dw_proj_mode_ {
