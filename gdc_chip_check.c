@@ -31,7 +31,7 @@ static int compare_data(void *std, char *data)
 	int i = 0, j = 0, offset = 0, err_hit = 0;
 	int thresh_hold = 1;
 	int ret = -1;
-	patern_output_image_t *golden = NULL;
+	pattern_output_image_t *golden = NULL;
 	char *golden_y_line;
 	char *golden_uv_line;
 	int line_stride;
@@ -41,7 +41,7 @@ static int compare_data(void *std, char *data)
 		return -1;
 	}
 
-	golden = (patern_output_image_t *)std;
+	golden = (pattern_output_image_t *)std;
 	line_stride = golden->image_w;
 
 	/* set a y line */
@@ -238,7 +238,9 @@ static int slt_gdc_init_cfg(struct gdc_usr_ctx_s *ctx, struct gdc_param *tparm,
 		return -1;
 
 	if (!ctx->custom_fw) {
-		if (ctx->dev_type == AML_GDC_V3)
+		if (ctx->dev_type == AML_GDC_V4)
+			c_len = sizeof(config_data_aml_a9);
+		else if (ctx->dev_type == AML_GDC_V3)
 			c_len = sizeof(config_data_aml_c3);
 		else if (ctx->dev_type == AML_GDC || ctx->dev_type == AML_GDC_V2)
 			c_len = sizeof(config_data_aml);
@@ -340,7 +342,7 @@ static int slt_gdc_init_cfg(struct gdc_usr_ctx_s *ctx, struct gdc_param *tparm,
 }
 
 static int pattern_set_input_image(struct gdc_usr_ctx_s *ctx,
-				   patern_input_image_t *input_image)
+				   pattern_input_image_t *input_image)
 {
 	int i, j, k, offset = 0;
 
@@ -393,6 +395,7 @@ int main(int argc, char* argv[])
 	 * 1: means v1 dewarp (t7 chip)
 	 * 2: means v2 dewarp (p1 and later chips)
 	 * 3: means v3 dewarp (c3 chip)
+	 * 4: means v4 dewarp (a9 chip)
 	 */
 	int dev_type = ARM_GDC;
 	char *config = NULL;
@@ -423,7 +426,10 @@ int main(int argc, char* argv[])
 	ctx.plane_number = plane_number;
 	ctx.dev_type = dev_type;
 
-	if (dev_type == AML_GDC_V3) {
+	if (dev_type == AML_GDC_V4) {
+		config = (char *)config_data_aml_a9;
+		golden = &output_golden_aml_v4;
+	} else if(dev_type == AML_GDC_V3) {
 		config = (char *)config_data_aml_c3;
 		golden = &output_golden_aml_v3;
 	} else if (dev_type == AML_GDC_V2) {

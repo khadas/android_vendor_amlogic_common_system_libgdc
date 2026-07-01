@@ -34,6 +34,7 @@ char in4_file[256] = {0};
 int use_input4;
 char out_file[256];
 char dump_fw_file[256];
+char static_fw_file[256];
 
 char meshin_file[WIN_MAX][256];
 float *meshin_data_table[WIN_MAX];
@@ -94,6 +95,7 @@ static void print_usage(void)
 	printf ("  -in3_file  <ImageName>                                                                                                                                  \n");
 	printf ("  -in4_file  <ImageName>                                                                                                                                  \n");
 	printf ("  -out_file <ImageName>                                                                                                                                   \n");
+	printf ("  -static_fw_file <FirmwareName>                                                                                                                          \n");
 	printf ("  -mem_type <0:ion 1:gdc_dmabuf 2:generic dma buf, /dev/dma_heap/xxx>                                                                                     \n");
 	printf ("  -dump_fw_file <FirmwareName>                                                                                                                            \n");
 	printf ("\n");
@@ -339,6 +341,10 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 				sscanf (argv[i], "%s", out_file) == 1) {
 				param_cnt++;
 				continue;
+			} else if (strcmp (argv[i] + 1, "static_fw_file") == 0 && ++i < argc &&
+				sscanf (argv[i], "%s", static_fw_file) == 1) {
+				param_cnt++;
+				continue;
 			} else if (strcmp (argv[i] + 1, "dump_fw_file") == 0 && ++i < argc &&
 				sscanf (argv[i], "%s", dump_fw_file) == 1) {
 				param_cnt++;
@@ -529,6 +535,8 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 	printf("pano num(%5d) stitch_mode(%5d)\n", pano_param->pano_num, pano_param->stitch_mode);
 	printf("       in_file:%s in2_file:%s in3_file:%s in4_file:%s out_file:%s\n",
 		in_file, in2_file, in3_file, in4_file, out_file);
+	if (strlen(static_fw_file))
+		printf("       static_fw_file:%s\n", static_fw_file);
 	printf("########################################\n");
 	printf("\n");
 	printf("\n");
@@ -537,6 +545,7 @@ static int parse_command_line(int argc, char *argv[], struct dewarp_params *dewa
 }
 
 static int ion_alloc_mem(unsigned int ion_dev_fd, unsigned int alloc_bytes, int cache);
+static int get_file_size(char *file_name);
 static int aml_read_file(int shared_fd, const char* file_name, int read_bytes);
 static int aml_write_file(int shared_fd, const char* file_name, int write_bytes);
 static void ion_release_mem(int shared_fd);
@@ -881,12 +890,20 @@ int main(int argc, char** argv)
 		goto release_out_buf;
 	}
 
-	stime = myclock();
-	for (i = 0; i< firmware_circle; i++)
-		ret = dewarp_gen_config(&dewarp_params, fw_buffer);
+	/* use static or dynamic config */
+	if (strlen(static_fw_file)) {
+		fw_bytes = get_file_size(static_fw_file);
+		ret = aml_read_file(firmware_shared_fd, static_fw_file, fw_bytes);
+		if (ret < 0)
+			goto release_out_buf;
+	} else {
+		stime = myclock();
+		for (i = 0; i< firmware_circle; i++)
+			ret = dewarp_gen_config(&dewarp_params, fw_buffer);
 
-	printf("fw generation time=%ld ms, total FW bytes:%d\n", myclock() - stime, ret);
-	fw_bytes = ret;
+		printf("fw generation time=%ld ms, total FW bytes:%d\n", myclock() - stime, ret);
+		fw_bytes = ret;
+	}
 
 	if (mem_type == AML_GDC_MEM_DMABUF) {
 		gdc_sync_for_device_mem(&ctx, firmware_shared_fd);
@@ -1003,6 +1020,33 @@ static int ion_alloc_mem(unsigned int ion_dev_fd, unsigned int alloc_bytes, int 
 	}
 
 	return ion_alloc_param.mImageFd;
+}
+
+static int get_file_size(char *file_name)
+{
+	int f_size = -1;
+	FILE *fp = NULL;
+
+	if (file_name == NULL) {
+		E_GDC("Error file name\n");
+		return f_size;
+	}
+
+	fp = fopen(file_name, "rb");
+	if (fp == NULL) {
+		E_GDC("Error open file %s\n", file_name);
+		return f_size;
+	}
+
+	fseek(fp, 0, SEEK_END);
+
+	f_size = ftell(fp);
+
+	fclose(fp);
+
+	D_GDC("%s: size %d\n", file_name, f_size);
+
+	return f_size;
 }
 
 static int aml_read_file(int shared_fd, const char* file_name, int read_bytes)
