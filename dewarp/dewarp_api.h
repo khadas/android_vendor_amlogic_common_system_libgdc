@@ -70,6 +70,8 @@ struct proj_param {
     int fov;
     int correct_mode;
     double k[4];
+    int correct_str_en;
+    float correct_str;
 };
 
 struct proj_param_float {
@@ -92,6 +94,8 @@ struct proj_param_float {
     float fov;
     int correct_mode;
     double k[4];
+    int correct_str_en;
+    float correct_str;
 };
 
 struct win_param {
